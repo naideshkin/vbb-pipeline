@@ -10,3 +10,14 @@ sources:
 
     tables:
       - name: raw_departures
+        columns:
+        - name: source_file
+          data_tests:
+            - not_null
+            - unique
+        - name: fetched_at
+          data_tests:
+            - not_null
+        - name: stop_id
+          data_tests:
+            - not_null
