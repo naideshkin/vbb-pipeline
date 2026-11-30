@@ -2,5 +2,11 @@ sources:
   - name: vbb_pipeline
     schema: vbb
     description: VBB trips 
+    config:
+      freshness:
+        warn_after: {count: 36, period: hour}
+        error_after: {count: 48, period: hour}
+      loaded_at_field: loaded_at
+
     tables:
       - name: raw_departures
