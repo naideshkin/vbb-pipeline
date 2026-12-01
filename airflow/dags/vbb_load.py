@@ -38,15 +38,24 @@ def vbb_load():
         partition_id = load_date.strftime("%Y%m%d")
         run_query(f"ALTER TABLE vbb.raw_departures DROP PARTITION {partition_id}")
         run_query(f"""INSERT INTO vbb.raw_departures (fetched_at, stop_id, source, params, response, source_file)
-SELECT
-    parseDateTime64BestEffort(JSONExtractString(json, 'fetched_at'), 3, 'UTC'),
-    JSONExtractString(json, 'stop_id'),
-    JSONExtractString(json, 'source'),
-    JSONExtractRaw(json, 'params'),
-    JSONExtractRaw(json, 'response'),
-    _path
-FROM s3(seaweedfs_raw, filename = 'departures/date={load_date}/stop_id=*/*.json.gz', format = 'JSONAsString')""")
-    
-    load_day()
+            SELECT
+                parseDateTime64BestEffort(JSONExtractString(json, 'fetched_at'), 3, 'UTC'),
+                JSONExtractString(json, 'stop_id'),
+                JSONExtractString(json, 'source'),
+                JSONExtractRaw(json, 'params'),
+                JSONExtractRaw(json, 'response'),
+                _path
+            FROM s3(seaweedfs_raw, filename = 'departures/date={load_date}/stop_id=*/*.json.gz', format = 'JSONAsString')""")
+ 
+    load = load_day()
+
+    @task.bash
+    def build_models():
+        return "cd /opt/airflow/dbt/vbb_data && /opt/airflow/dbt-venv/bin/dbt build"
+  
+    dbt_build = build_models()
+
+    load >> dbt_build
+
 
 vbb_load()
