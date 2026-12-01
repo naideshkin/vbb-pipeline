@@ -10,7 +10,7 @@ from ingestion.extract import extract_stop, STOPS
     start_date=datetime(2026, 11, 10),  # first time slot it may run for
     catchup=False,  # don't run all slots between start_date and now
     tags=["production"],
-    default_args={"retries": 2, "retry_delay": timedelta(seconds=30)},
+    default_args={"retries": 1, "retry_delay": timedelta(seconds=10)},
 )
 def vbb_extract():
     

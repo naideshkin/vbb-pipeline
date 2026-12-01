@@ -35,7 +35,7 @@ def extract_stop(stop_id: str) -> str:
     fetched_at = datetime.now(timezone.utc)  # 1. note the time we ask
     params = {"duration": DURATION_MIN}
     resp = requests.get(
-        f"{BASE_URL}/stops/{stop_id}/departures", params=params, timeout=30
+        f"{BASE_URL}/stops/{stop_id}/departures", params=params, timeout=15
     )
     resp.raise_for_status()  # 2. crash loudly on HTTP errors
 
