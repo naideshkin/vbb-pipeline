@@ -7,4 +7,6 @@ infra/seaweedfs/s3.json
 airflow/logs/
 vbb_db.sql
 pass_generation.py
+test_storage.py
+explore_departures.py
 dbt/logs/
