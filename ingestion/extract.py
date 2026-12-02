@@ -14,6 +14,7 @@ STOPS = {
     "900054105": "S+U Innsbrucker Platz",
     "900023201": "S+U Zoologischer Garten",
 }
+REQUEST_TIMEOUT_SECONDS = 45
 
 
 def get_s3():
@@ -35,7 +36,7 @@ def extract_stop(stop_id: str) -> str:
     fetched_at = datetime.now(timezone.utc)  # 1. note the time we ask
     params = {"duration": DURATION_MIN}
     resp = requests.get(
-        f"{BASE_URL}/stops/{stop_id}/departures", params=params, timeout=15
+        f"{BASE_URL}/stops/{stop_id}/departures", params=params, timeout=REQUEST_TIMEOUT_SECONDS
     )
     resp.raise_for_status()  # 2. crash loudly on HTTP errors
 
