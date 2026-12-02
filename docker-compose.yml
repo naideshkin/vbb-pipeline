@@ -1,6 +1,7 @@
 services:
   seaweedfs:                        # a name we choose for this service
     image: chrislusf/seaweedfs      # which image to run
+    restart: unless-stopped
     container_name: seaweedfs
     command: server -s3 -s3.config=/etc/seaweedfs/s3.json -dir=/data  # start all parts + the S3 API, store data in /data
     ports:
@@ -11,6 +12,7 @@ services:
 
   clickhouse:
     image: clickhouse/clickhouse-server:26.8
+    restart: unless-stopped
     container_name: clickhouse
     ports:
       - "127.0.0.1:8123:8123"                 # HTTP interface
