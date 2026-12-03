@@ -22,6 +22,9 @@ models:
                 max_value: 1
 
   - name: mart_delays_by_hour
+    config:
+      contract:
+        enforced: True
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -29,21 +32,28 @@ models:
               - day_planned
               - hour_planned
     columns:
-      - name: hour_planned
-        data_tests:
-          - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
-                max_value: 23
       - name: day_planned
+        data_type: Nullable(UInt8)
         data_tests:
           - not_null
           - dbt_utils.accepted_range:
               arguments:
                 min_value: 1
                 max_value: 7
+      - name: hour_planned
+        data_type: Nullable(UInt8)
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 23
+      - name: all_trips
+        data_type: UInt64
+      - name: punctual_trips
+        data_type: UInt64
       - name: punctuality_ratio
+        data_type: Float64
         data_tests:
           - dbt_utils.accepted_range:
               arguments:
@@ -51,12 +61,21 @@ models:
                 max_value: 1
 
   - name: mart_cancellations
+    config:
+      contract:
+        enforced: True
     columns:
       - name: line_product
+        data_type: String
         data_tests:
           - not_null
           - unique
+      - name: all_trips
+        data_type: UInt64
+      - name: cancelled_trips
+        data_type: UInt64
       - name: cancelled_ratio
+        data_type: Float64
         data_tests:
           - dbt_utils.accepted_range:
               arguments:
@@ -64,26 +83,42 @@ models:
                 max_value: 1
               
   - name: mart_board_reliability
-    description: how trustable is the board
+    config:
+      contract:
+        enforced: True
+    description: How trustable is the board
     columns:
       - name: line_product
+        data_type: String
         data_tests:
           - not_null
           - unique
       - name: all_trips
+        data_type: UInt64
         data_tests:
           - not_null
+      - name: unchanged_trips
+        data_type: UInt64
       - name: unchanged_ratio
+        data_type: Float64
         data_tests:
           - dbt_utils.accepted_range:
               arguments:
                 min_value: 0
                 max_value: 1
+      - name: avg_abs_error_seconds
+        data_type: Nullable(Float64)
+      - name: p90_abs_error_seconds
+        data_type: Nullable(Float64)
       - name: avg_error_seconds
+        data_type: Nullable(Float64)
         description: Positive means that the board underestimates the delay
 
   - name: mart_collection_coverage
     description: Each row is one hour and one stop, including hours without data
+    config:
+      contract:
+        enforced: True
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -92,15 +127,23 @@ models:
               - stop_id
     columns:
       - name: hour_start
+        data_type: DateTime('Europe/Berlin')
         data_tests:
           - not_null
+      - name: date_day
+        data_type: Date
+      - name: hour_of_day
+        data_type: UInt8
       - name: stop_id
+        data_type: String
         data_tests:
           - not_null
       - name: polls_count
+        data_type: UInt64
         data_tests:
           - not_null
       - name: coverage_ratio
+        data_type: Float64
         data_tests:
           - dbt_utils.accepted_range:
               arguments:
