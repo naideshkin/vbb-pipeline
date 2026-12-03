@@ -11,6 +11,9 @@ with trips as (
     join {{  ref('int_departures_last') }} as int_departures_last
     on int_departures_first_last.trip_id = int_departures_last.trip_id
     and int_departures_first_last.stop_id = int_departures_last.stop_id
+    where
+        not int_departures_last.last_is_cancelled
+        and int_departures_last.is_observation_complete = 1
 )
 
 select 
