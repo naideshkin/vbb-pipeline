@@ -8,6 +8,7 @@ with grouped_departures as (
         any(direction) as direction,
         any(planned_when) as planned_when,
         max(fetched_at) as last_fetched_at,
+        maxIf(fetched_at, delay_seconds is not null) as last_delay_fetched_at,
         argMax(delay_seconds, fetched_at) as last_delay_seconds,
         argMax(is_cancelled, fetched_at) as last_is_cancelled
     from {{ ref('stg_departures') }}
@@ -26,7 +27,7 @@ with_expected_departure as (
 with_gap as (
     select
         *,
-        dateDiff('minute', expected_departure, last_fetched_at) as gap_minutes
+        dateDiff('minute', expected_departure, last_delay_fetched_at) as gap_minutes
     from with_expected_departure
 )
 
@@ -39,6 +40,7 @@ select
     direction,
     planned_when,
     last_fetched_at,
+    last_delay_fetched_at,
     last_delay_seconds,
     last_is_cancelled,
     expected_departure,
