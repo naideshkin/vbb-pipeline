@@ -1,4 +1,5 @@
 with grouped_departures as (
+    
     select
         trip_id,
         stop_id,
@@ -18,6 +19,7 @@ with grouped_departures as (
 ),
 
 with_expected_departure as (
+
     select
         *,
         addSeconds(planned_when, last_delay_seconds) as expected_departure
@@ -25,6 +27,7 @@ with_expected_departure as (
 ),
 
 with_gap as (
+
     select
         *,
         dateDiff('minute', expected_departure, last_delay_fetched_at) as gap_minutes
