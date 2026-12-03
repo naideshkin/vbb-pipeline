@@ -1,5 +1,6 @@
 models:
   - name: int_departures_last
+    description: Delays are the latest forecast seen, not measured departure times.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -48,3 +49,16 @@ models:
         description: Positive means delay was longer than showed at the beginning
         data_tests:
           - not_null
+
+unit_tests:
+  - name: stale_delay_marks_observation_incomplete
+    description: Completeness is judged by the poll where the delay was last known
+    model: int_departures_last
+    given:
+      - input: ref('stg_departures')
+        rows:
+          - {trip_id: 't1', stop_id: 's1', queried_stop_id: 's1', line_name: 'M1', line_product: 'tram', direction: 'north', planned_when: '2026-12-01 10:20:00', fetched_at: '2026-12-01 10:00:00', delay_seconds: 120, is_cancelled: false}
+          - {trip_id: 't1', stop_id: 's1', queried_stop_id: 's1', line_name: 'M1', line_product: 'tram', direction: 'north', planned_when: '2026-12-01 10:20:00', fetched_at: '2026-12-01 10:30:00', delay_seconds: null, is_cancelled: false}
+    expect:
+      rows:
+        - {trip_id: 't1', stop_id: 's1', last_delay_seconds: 120, is_observation_complete: 0}
