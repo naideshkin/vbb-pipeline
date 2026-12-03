@@ -18,6 +18,7 @@ vars:
   observation_gap_threshold_minutes: 5
   delay_threshold_seconds: 360
   min_trips_per_group: 100
+  expected_polls_per_hour: 30
 
 models:
   vbb_data:
