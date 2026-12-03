@@ -1,4 +1,10 @@
-with grouped_departures as (
+with departures as (
+
+    select * from {{  ref('stg_departures')  }}
+
+),
+
+grouped_departures as (
     
     select
         trip_id,
@@ -12,10 +18,11 @@ with grouped_departures as (
         maxIf(fetched_at, delay_seconds is not null) as last_delay_fetched_at,
         argMax(delay_seconds, fetched_at) as last_delay_seconds,
         argMax(is_cancelled, fetched_at) as last_is_cancelled
-    from {{ ref('stg_departures') }}
+    from departures
     group by
         trip_id,
         stop_id
+
 ),
 
 with_expected_departure as (
@@ -24,6 +31,7 @@ with_expected_departure as (
         *,
         addSeconds(planned_when, last_delay_seconds) as expected_departure
     from grouped_departures
+
 ),
 
 with_gap as (
@@ -32,25 +40,32 @@ with_gap as (
         *,
         dateDiff('minute', expected_departure, last_delay_fetched_at) as gap_minutes
     from with_expected_departure
+
+),
+
+final as (
+
+    select
+        trip_id,
+        stop_id,
+        queried_stop_id,
+        line_name,
+        line_product,
+        direction,
+        planned_when,
+        last_fetched_at,
+        last_delay_fetched_at,
+        last_delay_seconds,
+        last_is_cancelled,
+        expected_departure,
+        gap_minutes,
+        case
+            when expected_departure is null then null
+            when gap_minutes + {{ var('observation_gap_threshold_minutes') }} >= 0 then 1
+            else 0
+        end as is_observation_complete
+    from with_gap
+
 )
 
-select
-    trip_id,
-    stop_id,
-    queried_stop_id,
-    line_name,
-    line_product,
-    direction,
-    planned_when,
-    last_fetched_at,
-    last_delay_fetched_at,
-    last_delay_seconds,
-    last_is_cancelled,
-    expected_departure,
-    gap_minutes,
-    case
-        when expected_departure is null then null
-        when gap_minutes + {{ var('observation_gap_threshold_minutes') }} >= 0 then 1
-        else 0
-    end as is_observation_complete
-from with_gap
+select * from final
