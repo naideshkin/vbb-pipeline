@@ -1,32 +1,32 @@
 services:
-  seaweedfs:                        # a name we choose for this service
-    image: chrislusf/seaweedfs      # which image to run
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.50  # pinned version
     restart: unless-stopped
     container_name: seaweedfs
-    command: server -s3 -s3.config=/etc/seaweedfs/s3.json -dir=/data  # start all parts + the S3 API, store data in /data
+    command: server -s3 -s3.config=/etc/seaweedfs/s3.json -dir=/data
     ports:
-      - "127.0.0.1:8333:8333"                 # laptop port : container port (S3 API)
+      - "127.0.0.1:8333:8333"
     volumes:
-      - seaweedfs_data:/data        # keep /data even if the container is removed
-      - ./infra/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro  # read-only config file
+      - seaweedfs_data:/data
+      - ./infra/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
 
   clickhouse:
     image: clickhouse/clickhouse-server:26.8
     restart: unless-stopped
     container_name: clickhouse
     ports:
-      - "127.0.0.1:8123:8123"                 # HTTP interface
+      - "127.0.0.1:8123:8123"
     environment:
       CLICKHOUSE_USER: ${CLICKHOUSE_USER}
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
       CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
       CLICKHOUSE_DB: ${CLICKHOUSE_DB}
     volumes:
-      - clickhouse_data:/var/lib/clickhouse  # persist data
+      - clickhouse_data:/var/lib/clickhouse
       - ./infra/clickhouse/users.d/admin.xml:/etc/clickhouse-server/users.d/admin.xml:ro
 volumes:
-  seaweedfs_data:                   # Docker creates and manages this storage
-  clickhouse_data:                  # Docker creates and manages this storage
+  seaweedfs_data:
+  clickhouse_data:
 
 include:
   - airflow/docker-compose.yaml
