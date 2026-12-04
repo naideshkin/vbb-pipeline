@@ -55,7 +55,13 @@ def vbb_load():
   
     dbt_build = build_models()
 
-    load >> dbt_build
+    @task.bash
+    def check_freshness():
+        return "cd /opt/airflow/dbt/vbb_data && /opt/airflow/dbt-venv/bin/dbt source freshness"
+  
+    dbt_freshness = check_freshness()
+
+    load >> [dbt_build, dbt_freshness]
 
 
 vbb_load()
